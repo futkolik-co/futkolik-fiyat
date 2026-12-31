@@ -43,7 +43,14 @@ def katalog_idleri():
         raise ValueError("AI Scout katalog adresi sayfada bulunamadı")
     ham = getir(m.group(1)).decode("ascii", "replace").strip()
     satirlar = json.loads(gzip.decompress(base64.b64decode(ham)))
-    return {int(r[17]) for r in satirlar if len(r) > 17 and isinstance(r[3], int) and r[3] >= MIN_REYTING}
+    hedef = {int(r[17]) for r in satirlar if len(r) > 17 and isinstance(r[3], int) and r[3] >= MIN_REYTING}
+    try:  # her akşam eklenen yeni kartlar
+        for r in json.load(open("newcards.json")).get("rows", []):
+            if isinstance(r[3], int) and r[3] >= MIN_REYTING and str(r[17]).isdigit():
+                hedef.add(int(r[17]))
+    except Exception as e:  # noqa: BLE001
+        print("yeni kart dosyası okunamadı:", e)
+    return hedef
 
 
 def sikistir(fiyatlar, hedef):
