@@ -1,0 +1,30 @@
+name: AI Scout fiyat güncelle
+on:
+  schedule:
+    - cron: "7 * * * *"   # saatte bir (UTC); ayda yaklaşık 1.440 Crawlora kredisi
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: fiyat
+  cancel-in-progress: false
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fiyatları çek
+        env:
+          CRAWLORA_API_KEY: ${{ secrets.CRAWLORA_API_KEY }}
+        run: python fiyat.py
+      - name: Kaydet
+        run: |
+          git config user.name "futkolik-fiyat"
+          git config user.email "actions@users.noreply.github.com"
+          git add prices.json
+          git diff --cached --quiet || git commit -m "Fiyatlar $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push
