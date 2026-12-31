@@ -1,7 +1,7 @@
 name: AI Scout fiyat güncelle
 on:
   schedule:
-    - cron: "7 * * * *"   # saatte bir (UTC); ayda yaklaşık 1.440 Crawlora kredisi
+    - cron: "7 */3 * * *"   # 3 saatte bir (UTC); ayda yaklaşık 480 Crawlora kredisi
   workflow_dispatch: {}
 permissions:
   contents: write
