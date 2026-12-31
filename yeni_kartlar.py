@@ -120,7 +120,11 @@ def main():
     while sayfa < MAKS_SAYFA:
         sayfa += 1
         veri = json.loads(getir(API.format(sayfa), {"x-api-key": KEY}))
-        kartlar = veri.get("data") or []
+        while isinstance(veri, dict) and isinstance(veri.get("data"), dict):
+            veri = veri["data"]
+        kartlar = [c for c in (veri.get("data") or veri.get("items") or []) if isinstance(c, dict)]
+        if sayfa == 1:
+            print("yanıt alanları:", list(veri)[:10], "kart:", len(kartlar))
         if not kartlar:
             break
         eskiye_ulasti = False
