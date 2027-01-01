@@ -1,13 +1,13 @@
 """FUTKOLIK AI Scout fiyat güncelleyici.
 Crawlora'dan FUT.GG konsol ve PC fiyat listelerini çeker, futkolik.co AI Scout
-katalogundaki 75+ reytingli kartları süzer ve prices.json dosyasına yazar.
+katalogundaki tüm kartları (altın, gümüş, bronz dahil) süzer ve prices.json dosyasına yazar.
 """
 import base64, gzip, json, os, re, sys, time, urllib.request
 from datetime import datetime, timezone
 
 API = "https://api.crawlora.net/api/v1/futgg/fc27/prices?dataset={}"
 SAYFA = "https://futkolik.co/pages/ai-scout"
-MIN_REYTING = int(os.environ.get("MIN_REYTING", "75"))
+MIN_REYTING = int(os.environ.get("MIN_REYTING", "0"))
 KEY = os.environ.get("CRAWLORA_API_KEY", "").strip()
 
 
