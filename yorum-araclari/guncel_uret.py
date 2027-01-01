@@ -62,6 +62,7 @@ def main():
                 if yeni!=str(r[8]):
                     n[8]=yeni;deg.add('detay stat' if all(a in eski for a in gerek) else 'eksik detay stat')
                     if len(n)>20 and n[20]=='summary':n[20]='detail'
+        if not isinstance(r[12],int) and isinstance(c.get('height_cm'),int):n[12]=c['height_cm'];deg.add('eksik boy')
         for k,j,ad in [('skills',9,'yetenek'),('weak_foot',10,'zayıf ayak')]:
             if isinstance(c.get(k),int) and c[k]!=r[j]:n[j]=c[k];deg.add(ad)
         if det.get('play_styles') is not None or det.get('play_styles_plus') is not None:
