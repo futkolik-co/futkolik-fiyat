@@ -10,6 +10,7 @@ son={str(r[17]):r for r in d['base']+d['delta'] if isinstance(r,list) and len(r)
 try:son.update({str(r[17]):r for r in json.load(open(g,encoding='utf-8')).get('rows',[]) if isinstance(r,list) and len(r)>17})
 except FileNotFoundError:pass
 Y=json.load(open(y,encoding='utf-8'))['kartlar']
+son={i:r for i,r in son.items() if r[0]!='__remove__'}
 kart=[card(son[i]) for i in Y if i in son]
 json.dump(kart,open(os.path.join(ci,'kontrol-kartlar.json'),'w',encoding='utf-8'),ensure_ascii=False)
 json.dump([dict(id=i,**v) for i,v in Y.items() if i in son],open(os.path.join(ci,'kontrol-yorumlar.json'),'w',encoding='utf-8'),ensure_ascii=False)

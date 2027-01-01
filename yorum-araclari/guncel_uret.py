@@ -41,6 +41,7 @@ def main():
     out=[];say={}
     def not_(k):say[k]=say.get(k,0)+1
     for i,r in son.items():
+        if r[0]=='__remove__':continue   # Çağrı'nın kaldırttığı kart: dokunma, kaldırma satırı korunur
         c=dfx.get(i)
         if not c or c.get('replaced'):continue
         det=c.get('details') or {};n=copy.deepcopy(r);deg=set();gk=r[4]=='GK'
