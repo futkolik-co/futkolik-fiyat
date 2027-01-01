@@ -1,6 +1,6 @@
 # FUTKOLİK kart yorumu — günlük güncelleme
 
-Amaç: Sitede (AI Scout, Kadro Analizi) yorumu olmayan promo / ikon / kahraman kartı kalmasın.
+Amaç: Sitede (AI Scout, Kadro Analizi) yorumu olmayan promo / ikon / kahraman kartı kalmasın; yükseltme alan kartlar ve yorumları aynı gün güncellensin; kimya ve koşu bilgisi eksik kart olmasın.
 Yorumlar `futkolik-yorumlar.json` dosyasında. Site bu dosyayı her açılışta okur; yorumu olmayan kartta kutu gösterilmez ("eksik bilgi" yazısı asla çıkmaz).
 
 ## Kim ne yapar
@@ -20,7 +20,14 @@ Yorumlar `futkolik-yorumlar.json` dosyasında. Site bu dosyayı her açılışta
 8. **Kimya verisini tamamla** (GPT gerekmez, Claude yapar): `futkolik-kimya.json` dosyasını bu depodan indir. DataFluxor bağlantısıyla `datafluxor_catalog_page` aracını `updated_since` = 2 gün önce, `limit` 1000 ile çağır (gerekirse `offset` ile devam et, aynı `snapshot`). Sonuçları `is/dfx1.json`, `is/dfx2.json`… olarak kaydet. Ardından:
    `python3 -I kimya_gunluk.py futkolik-kimya.json newcards.json is/dfx*.json`
    Böylece yeni kartların ayrıntılı statları, koşu tarzı ve kadın kart bilgisi sitedeki kimya kutusuna eklenir. "BULUNAMADI" satırı varsa o kartları ertesi gece tekrar dene (DataFluxor bazen kartı birkaç saat geç ekler). Dosyayı 7. adımdaki gibi `futkolik-kimya.json` adıyla yükle.
-9. Kısa rapor: kaç yeni kart, kaçını GPT yazdı, kaçını Claude yazdı, kimya ek verisi kaç kart, bulunamayan var mı, hata var mı.
+9. **Yükseltmeleri takip et** (Claude yapar): 
+   `python3 -I site_satirlari.py is/site.json` (sitenin o anki kart satırları)
+   `guncel-kartlar.json` dosyasını bu depodan indir, sonra 8. adımda çekilen DataFluxor dosyalarıyla:
+   `python3 -I guncel_uret.py is/site.json newcards.json guncel-kartlar.json is/dfx*.json`
+   Reyting, ana/detay stat, yetenek, zayıf ayak, oyun stili, rol veya koşu tarzı değişen kartların güncel satırı dosyaya eklenir; site bu satırları eskilerin yerine kullanır (AI Scout ve Kadro Analizi). "bu çalışmada değişen" 0'dan büyükse dosyayı `guncel-kartlar.json` adıyla yükle ve ham dosyayla karşılaştır.
+10. **Eskiyen yorumları bul:** `python3 -I yorum_kontrol.py is/site.json guncel-kartlar.json futkolik-yorumlar.json is/`
+    "eskiyen yorum" 0 değilse `is/eskiyen-kartlar.json` içindeki kartların yorumlarını `talimat.txt`'ye göre güncel statlarla yeniden yazdır (GPT, olmazsa Claude), 6. adımdaki gibi denetle ve `futkolik-yorumlar.json`'u yükle. Tekrar çalıştırınca TEMİZ çıkmalı.
+11. Kısa rapor: kaç yeni kart, kaçını GPT yazdı, kaçını Claude yazdı, kimya ek verisi kaç kart, kaç kart yükseltme aldı, kaç yorum yenilendi, bulunamayan var mı, hata var mı.
 
 ## Kurallar
 - Yorumu denetimden geçmeyen kart siteye girmez. Uydurma stat, olmayan oyun stili, yanlış mevki/rol, yasak ifade (fiyat, meta, efsane…) olamaz.
