@@ -17,10 +17,13 @@ Yorumlar `futkolik-yorumlar.json` dosyasında. Site bu dosyayı her açılışta
 5. `localStorage.fk_bitti` true olunca `JSON.parse(localStorage.fk_yorum)` nesnesini al, `is/gelen.json` olarak kaydet.
 6. `python3 -I gunluk_birlestir.py is/kartlar.json is/gelen.json futkolik-yorumlar.json is/yeni.json` → GEÇEMEDİ listesindeki kartları Claude `talimat.txt`'ye göre kendisi yazar, `is/gelen.json`'a ekler, 6. adımı tekrarlar. GEÇEMEDİ 0 olana kadar.
 7. `is/yeni.json` dosyasını Chrome'da `github.com/futkolik-co/futkolik-fiyat/upload/main` sayfasından `futkolik-yorumlar.json` adıyla yükle (dosya yüklendikten sonra birkaç saniye bekle, sonra commit). Commit geçmişinde gördükten sonra ham dosyayı indirip karşılaştır.
-8. Kısa rapor: kaç yeni kart, kaçını GPT yazdı, kaçını Claude yazdı, hata var mı.
+8. **Kimya verisini tamamla** (GPT gerekmez, Claude yapar): `futkolik-kimya.json` dosyasını bu depodan indir. DataFluxor bağlantısıyla `datafluxor_catalog_page` aracını `updated_since` = 2 gün önce, `limit` 1000 ile çağır (gerekirse `offset` ile devam et, aynı `snapshot`). Sonuçları `is/dfx1.json`, `is/dfx2.json`… olarak kaydet. Ardından:
+   `python3 -I kimya_gunluk.py futkolik-kimya.json newcards.json is/dfx*.json`
+   Böylece yeni kartların ayrıntılı statları, koşu tarzı ve kadın kart bilgisi sitedeki kimya kutusuna eklenir. "BULUNAMADI" satırı varsa o kartları ertesi gece tekrar dene (DataFluxor bazen kartı birkaç saat geç ekler). Dosyayı 7. adımdaki gibi `futkolik-kimya.json` adıyla yükle.
+9. Kısa rapor: kaç yeni kart, kaçını GPT yazdı, kaçını Claude yazdı, kimya ek verisi kaç kart, bulunamayan var mı, hata var mı.
 
 ## Kurallar
 - Yorumu denetimden geçmeyen kart siteye girmez. Uydurma stat, olmayan oyun stili, yanlış mevki/rol, yasak ifade (fiyat, meta, efsane…) olamaz.
-- Yeni kartlarda detay stat yoktur (sadece 6 ana stat). Yorum ana statlar, oyun stilleri, roller, yıldızlar, boy ve hızlanma tipiyle yazılır.
+- Yeni kartlarda `newcards.json` içinde detay stat yoktur (sadece 6 ana stat); kimya kutusu bunları 8. adımda DataFluxor'dan alır. Yorum yazarken yine ana statlar, oyun stilleri, roller, yıldızlar, boy ve hızlanma tipiyle yazılır.
 - Holografik kartlar sitede normal kartın yorumunu `esler` tablosundan alır (statlar birebir aynıysa).
 - Bilgisayar kapalıysa / Chrome yoksa: yeni kartları yine Claude yazar ve denetler ama GitHub'a yükleme Chrome gerektirdiği için yükleme bir sonraki gece yapılır; Çağrı'ya bildirilir.
